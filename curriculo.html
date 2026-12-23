@@ -190,10 +190,12 @@
   </div>
   </div>
   <script src="menu.js"></script>
+  <script src="config.js"></script>
+  <script src="contato.js"></script>
 <script>
   (() => {
     const CHAVE = 'cvAcesso';
-    const API = 'https://script.google.com/macros/s/AKfycbwWestNUOFGpCtVnjEwaFdSR_RHIvGX5OmO1ANO_epPqzdXkERQg4FHVvai7XdliofO/exec';
+    const API = (window.CV_CONFIG && window.CV_CONFIG.api) || '';
     const id = x => document.getElementById(x);
     const form = id('acessar');
     const aviso = id('aviso');

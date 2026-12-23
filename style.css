@@ -250,6 +250,61 @@
     .cv-resumo p { padding: 16px 17px; border-radius: 0 12px 12px 0; font-size: .98rem; }
   }
 
+  @media screen {
+    .conteudo { padding-bottom: 74px; }
+  }
+
+  /* Contato (botão flutuante + diálogo) ------------------------------------- */
+  .contato-abrir {
+    position: fixed; right: 18px; bottom: 18px; z-index: 4;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 17px; border: 0; border-radius: 999px;
+    background: var(--ametista); color: #fff;
+    font: 600 .92rem/1 "DM Sans", system-ui, sans-serif;
+    box-shadow: 0 12px 28px -12px rgba(31, 30, 29, .55);
+    cursor: pointer; transition: transform .15s ease, filter .15s ease;
+  }
+  .contato-abrir:hover, .contato-abrir[aria-expanded="true"] { filter: brightness(1.06); transform: translateY(-1px); }
+  .contato-dialog {
+    position: fixed; right: 18px; bottom: 76px; left: auto; top: auto; z-index: 5;
+    width: min(calc(100vw - 28px), 390px); max-height: calc(100vh - 100px);
+    margin: 0; padding: 0; border: 1px solid var(--borda); border-radius: 16px;
+    background: var(--fundo); color: var(--texto);
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55);
+    overflow: auto;
+  }
+  .contato-caixa { padding: 20px 20px 22px; }
+  .contato-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; text-align: left; }
+  .contato-cabecalho h2 { font: 400 1.48rem/1.15 "Newsreader", Georgia, serif; letter-spacing: -.01em; }
+  .contato-cabecalho p { margin-top: 6px; color: var(--suave); font-size: .88rem; line-height: 1.48; }
+  .contato-cabecalho p a { color: var(--ametista-texto); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .contato-cabecalho p a:hover { text-decoration: underline; }
+  .contato-fechar {
+    flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+    border: 0; border-radius: 8px; background: none; color: inherit;
+    font-size: 1.4rem; line-height: 1; cursor: pointer;
+  }
+  .contato-fechar:hover { background: var(--superficie); }
+  .contato-form { margin-top: 16px; gap: 12px; text-align: left; }
+  .contato-form label { gap: 5px; font-size: .9rem; font-weight: 600; }
+  .contato-form input, .contato-form textarea { width: 100%; font-weight: 400; }
+  .contato-form textarea { min-height: 106px; resize: vertical; }
+  .contato-form .contato-opcao {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--suave); font-size: .88rem; font-weight: 400; line-height: 1.4; cursor: pointer;
+  }
+  .contato-form .contato-opcao input { flex: 0 0 auto; width: 16px; height: 16px; padding: 0; }
+  .contato-form button[type="submit"]:hover { filter: brightness(1.06); }
+  .contato-status { margin-top: 0; color: var(--texto); font-size: .88rem; line-height: 1.45; }
+  .contato-status:empty { display: none; }
+
+  @media (max-width: 640px) {
+    .contato-abrir { right: 14px; bottom: 14px; }
+    .contato-dialog { right: 12px; bottom: 70px; width: calc(100vw - 24px); max-height: calc(100vh - 90px); }
+    .contato-caixa { padding: 18px 17px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .contato-abrir { transition: none; } }
+
   .previa-aviso {
     width: 100%;
     margin: 0 0 12px;
@@ -280,9 +335,9 @@
       --sombra-cartao: none;
     }
     html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .botao, body > header, aside, .previa-aviso, .cv-acoes { display: none !important; }
+    .botao, body > header, aside, .previa-aviso, .cv-acoes, #contato-widget { display: none !important; }
     body { display: block; min-height: 0; color: var(--texto); background: #fff; }
-    .corpo, .conteudo { display: block; }
+    .corpo, .conteudo { display: block; padding-bottom: 0; }
     main.cv { display: block; width: auto; max-width: none; margin: 0; padding: 0; }
 
     .cv-topo { padding-bottom: 9px; }
