@@ -42,7 +42,24 @@
   const status = wrapper.querySelector('#contato-status');
   const botao = form.querySelector('button[type="submit"]');
   const emailValido = valor => /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(valor);
+  const CHAVE_RASCUNHO = 'contatoRascunho';
   let enviando = false;
+
+  function formatarTelefone(valor) {
+    let digitos = String(valor || '').replace(/\D/g, '');
+    if (digitos.length > 11 && digitos.startsWith('55')) digitos = digitos.slice(2);
+    digitos = digitos.slice(0, 11);
+    if (digitos.length <= 2) return digitos;
+    const ddd = digitos.slice(0, 2);
+    const resto = digitos.slice(2);
+    // No Brasil, números após o DDD que começam com 9 são celulares (5-4); os demais, fixos (4-4).
+    if (resto.startsWith('9')) {
+      if (resto.length <= 5) return `(${ddd}) ${resto}`;
+      return `(${ddd}) ${resto.slice(0, 5)}-${resto.slice(5)}`;
+    }
+    if (resto.length <= 4) return `(${ddd}) ${resto}`;
+    return `(${ddd}) ${resto.slice(0, 4)}-${resto.slice(4)}`;
+  }
 
   function preencherDoCurriculo() {
     try {
@@ -52,8 +69,51 @@
     } catch {}
   }
 
+  function salvarRascunho() {
+    try {
+      sessionStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({
+        nome: form.nome.value,
+        email: form.email.value,
+        telefone: form.telefone.value,
+        whatsapp: form.whatsapp.checked,
+        mensagem: form.mensagem.value
+      }));
+    } catch {}
+  }
+
+  function restaurarRascunho() {
+    let salvo;
+    try {
+      salvo = JSON.parse(sessionStorage.getItem(CHAVE_RASCUNHO) || 'null');
+    } catch { return false; }
+    if (!salvo || typeof salvo !== 'object') return false;
+    if (typeof salvo.nome === 'string') form.nome.value = salvo.nome;
+    if (typeof salvo.email === 'string') form.email.value = salvo.email;
+    if (typeof salvo.telefone === 'string') form.telefone.value = formatarTelefone(salvo.telefone);
+    if (typeof salvo.whatsapp === 'boolean') form.whatsapp.checked = salvo.whatsapp;
+    if (typeof salvo.mensagem === 'string') form.mensagem.value = salvo.mensagem;
+    return true;
+  }
+
+  function limparRascunho() {
+    try { sessionStorage.removeItem(CHAVE_RASCUNHO); } catch {}
+  }
+
+  form.nome.addEventListener('input', salvarRascunho);
+  form.email.addEventListener('input', salvarRascunho);
+  form.telefone.addEventListener('input', () => {
+    form.telefone.value = formatarTelefone(form.telefone.value);
+    salvarRascunho();
+  });
+  form.telefone.addEventListener('blur', () => {
+    form.telefone.value = formatarTelefone(form.telefone.value);
+    salvarRascunho();
+  });
+  form.whatsapp.addEventListener('change', salvarRascunho);
+  form.mensagem.addEventListener('input', salvarRascunho);
+
   function abrirFormulario() {
-    preencherDoCurriculo();
+    if (!restaurarRascunho()) preencherDoCurriculo();
     status.textContent = '';
     if (typeof dialog.show === 'function') dialog.show();
     else dialog.setAttribute('open', '');
@@ -84,6 +144,7 @@
   form.onsubmit = async e => {
     e.preventDefault();
     if (enviando) return;
+    form.telefone.value = formatarTelefone(form.telefone.value);
     const nome = form.nome.value.trim().replace(/\s+/g, ' ');
     const email = form.email.value.trim().toLowerCase();
     const telefone = form.telefone.value.trim();
@@ -112,6 +173,7 @@
         status.textContent = (dados && dados.erro) || 'Não foi possível enviar a mensagem. Tente novamente.';
         return;
       }
+      limparRascunho();
       form.mensagem.value = '';
       form.telefone.value = '';
       form.whatsapp.checked = false;
